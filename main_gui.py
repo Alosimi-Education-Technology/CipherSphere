@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ciphers import (
     caesar, multiplicative, affine, vigenere, autokey, running_key,
     playfair, rail_fence, keyed_permutation, combined_transposition,
-    des_cipher, aes_cipher, hashing_encoding, number_theory_lab,
+    des_cipher, aes_cipher, hashing_encoding, number_theory_lab, hill, vernam_xor,
 )
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -107,6 +107,7 @@ CIPHER_GROUPS = [
         ("قيصر (Caesar)",           "caesar",         "Caesar Shift Cipher",       "#0284C7"),
         ("الضرب (Multiplicative)",  "multiplicative",  "Multiplicative Cipher", "#0284C7"),
         ("أفاين (Affine)",          "affine",          "Affine Cipher",         "#0284C7"),
+        ("هيل 2×2 (Hill Cipher)",   "hill",            "Hill Matrix 2×2",       "#0284C7"),
         ("فيجينير (Vigenère)",      "vigenere",        "Vigenère Cipher",       "#0284C7"),
         ("مفتاح تلقائي (Auto-Key)", "autokey",         "Auto-Key Cipher",       "#0284C7"),
         ("مفتاح جاري (Running Key)", "running_key",     "Running Key Cipher",    "#0284C7"),
@@ -120,7 +121,9 @@ CIPHER_GROUPS = [
     ("الشفرات الحديثة والمختبر", "MODERN_LAB", [
         ("معيار DES",               "des",             "DES Cipher (64-bit)",   "#D97706"),
         ("معيار AES-128",           "aes",             "AES-128 (128-bit)",     "#D97706"),
+        ("فيرنام / XOR (Vernam OTP)","vernam",          "Vernam XOR / One-Time Pad", "#D97706"),
         ("الهاش والترميز",          "hash_encode",     "Hashing & Encoding",    "#059669"),
+        ("تحليل التردد والإنتروبي", "freq_entropy",    "Frequency & Entropy Visualizer", "#059669"),
         ("معمل نظرية الأعداد",      "num_theory",      "Number Theory & RSA",   "#059669"),
     ]),
 ]
@@ -840,6 +843,162 @@ class HashEncodePanel(QWidget):
     def get_choice(self): return self.func_cb.currentText()
 
 
+class HillPanel(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setStyleSheet("background:transparent;")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
+
+        left = QVBoxLayout()
+        left.addWidget(make_label("مفتاح هيل (4 أحرف لـ 2×2):", "#0F172A", 11, True))
+        self.key_input = make_line_edit("أدخل 4 أحرف...", "HILL")
+        self.key_input.textChanged.connect(self._refresh_matrix)
+        left.addWidget(self.key_input)
+
+        self.status_badge = make_badge("فحص الصلاحية", "#D1FAE5", "#059669")
+        self.det_lbl = make_label("", "#0284C7", 11, True)
+        info_card = make_card_frame("#F8FAFC", "#CBD5E1", 8)
+        il = QVBoxLayout(info_card)
+        il.setContentsMargins(8, 6, 8, 6)
+        il.addWidget(self.status_badge)
+        il.addWidget(self.det_lbl)
+        left.addWidget(info_card)
+        layout.addLayout(left, 1)
+
+        grid_card = make_card_frame("#F8FAFC", "#CBD5E1", 8)
+        gl = QVBoxLayout(grid_card)
+        gl.setContentsMargins(8, 6, 8, 6)
+        gl.addWidget(make_label("مصفوفة المفتاح (2×2 Matrix)", "#0284C7", 11, True, Qt.AlignmentFlag.AlignCenter))
+
+        gw = QWidget()
+        gl_grid = QGridLayout(gw)
+        gl_grid.setSpacing(3)
+        self.matrix_cells = []
+        for r in range(2):
+            row_cells = []
+            for c in range(2):
+                cell = QLabel("0")
+                cell.setFixedSize(40, 32)
+                cell.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                cell.setStyleSheet(grid_cell_style("#FFFFFF", "#0284C7", "#0F172A"))
+                gl_grid.addWidget(cell, r, c)
+                row_cells.append(cell)
+            self.matrix_cells.append(row_cells)
+        gl.addWidget(gw)
+        layout.addWidget(grid_card)
+        self._refresh_matrix("HILL")
+
+    def _refresh_matrix(self, text=None):
+        key = self.key_input.text().strip()
+        try:
+            mat, det = hill.parse_key_matrix(key, 2)
+            for r in range(2):
+                for c in range(2):
+                    self.matrix_cells[r][c].setText(str(mat[r][c]))
+            inv = hill._mod_inverse(det % 26, 26)
+            self.status_badge.setText("✓ مصفوفة صالحة ومستوفية لشرط العكس")
+            self.status_badge.setStyleSheet("background:#D1FAE5;color:#059669;border:1px solid #05966944;border-radius:4px;padding:3px 8px;font-weight:700;")
+            self.det_lbl.setText(f"det(K) = {det % 26}  |  gcd({det % 26}, 26) = 1  |  det⁻¹ = {inv}")
+        except Exception:
+            self.status_badge.setText("✗ مصفوفة غير صالحة لفك التشفير")
+            self.status_badge.setStyleSheet("background:#FEE2E2;color:#DC2626;border:1px solid #DC262644;border-radius:4px;padding:3px 8px;font-weight:700;")
+            self.det_lbl.setText("المحدد غير أولي نسبياً مع 26!")
+
+    def get_key(self): return self.key_input.text()
+
+
+class VernamPanel(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setStyleSheet("background:transparent;")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(8)
+
+        row = QHBoxLayout()
+        row.addWidget(make_label("المفتاح التناظري (XOR / OTP Key):", "#0F172A", 11, True))
+        self.key_input = make_line_edit("أدخل المفتاح أو اضغط توليد...", "CIPHERKEY")
+        row.addWidget(self.key_input, 1)
+
+        self.gen_btn = make_button("🎲 توليد مفتاح OTP عشوائي", "#D97706", "#FFFFFF", 11)
+        self.gen_btn.clicked.connect(self._generate_otp)
+        row.addWidget(self.gen_btn)
+        layout.addLayout(row)
+
+        info_card = make_card_frame("#F8FAFC", "#CBD5E1", 8)
+        il = QVBoxLayout(info_card)
+        il.setContentsMargins(10, 6, 10, 6)
+        il.addWidget(make_label("شفرة فيرنام (Vernam XOR / One-Time Pad Architecture)", "#D97706", 11, True))
+        il.addWidget(make_label("• الشفرة الوحيدة غير القابلة للكسر عسكرياً ورياضياً (Perfect Secrecy - Unbreakable) عند استخدام مفتاح عشوائي بنفس طول النص ومرة واحدة فقط.", "#334155", 10))
+        self.tracker_lbl = QLabel("متتبع البايتات البتية (Bitwise XOR): Data[i] ⊕ Key[i] → Cipher Hex")
+        self.tracker_lbl.setStyleSheet(f"color:#64748B;font-family:{FONT_MONO};")
+        il.addWidget(self.tracker_lbl)
+        layout.addWidget(info_card)
+
+    def _generate_otp(self):
+        import random, string
+        k = ''.join(random.choices(string.ascii_uppercase + string.digits, k=16))
+        self.key_input.setText(k)
+
+    def get_key(self): return self.key_input.text()
+
+
+class FrequencyEntropyPanel(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setStyleSheet("background:transparent;")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(8)
+
+        info_card = make_card_frame("#F8FAFC", "#CBD5E1", 8)
+        il = QVBoxLayout(info_card)
+        il.setContentsMargins(10, 6, 10, 6)
+        il.setSpacing(4)
+        il.addWidget(make_label("📊 محرك تحليل التردد ومقياس عشوائية شانون (Frequency & Shannon Entropy Visualizer)", "#059669", 12, True))
+        il.addWidget(make_label("يُمكّنك هذا المحرك من كسر وتتبع الترددات النسبية للحروف الإنجليزية وحساب مقياس الإنتروبي H(X) لقياس سرية التشفير.", "#334155", 11))
+        layout.addWidget(info_card)
+
+        stats_row = QHBoxLayout()
+        self.entropy_lbl = make_label("مقياس الإنتروبي H(X): — (Bit/Char)", "#0284C7", 12, True)
+        self.length_lbl = make_label("إجمالي الحروف: —", "#334155", 11)
+        stats_row.addWidget(self.entropy_lbl)
+        stats_row.addStretch()
+        stats_row.addWidget(self.length_lbl)
+        layout.addLayout(stats_row)
+
+        self.freq_chart_lbl = QLabel("اضغط زر (تنفيذ العملية) لحساب الإنتروبي ورسم توزيع أعلى 10 حروف تكراراً...")
+        self.freq_chart_lbl.setStyleSheet(f"color:#334155;font-family:{FONT_MONO};font-size:11px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;padding:8px;")
+        layout.addWidget(self.freq_chart_lbl)
+
+    def analyze(self, text: str):
+        import collections
+        clean = [c.upper() for c in text if c.isalpha()]
+        total = len(clean)
+        if total == 0:
+            self.entropy_lbl.setText("مقياس الإنتروبي H(X): 0.000 Bit/Char")
+            self.length_lbl.setText("إجمالي الحروف: 0")
+            self.freq_chart_lbl.setText("لا توجد أحرف هجائية للتحليل.")
+            return
+
+        counts = collections.Counter(clean)
+        entropy = -sum((cnt / total) * math.log2(cnt / total) for cnt in counts.values())
+
+        self.entropy_lbl.setText(f"مقياس الإنتروبي H(X): {entropy:.4f} Bit/Char  (الحد الأقصى النظري: 4.700)")
+        self.length_lbl.setText(f"إجمالي الحروف: {total}")
+
+        most_common = counts.most_common(10)
+        lines = ["توزيع الترددات النسبية لأكثر الحروف تكراراً:"]
+        for char, cnt in most_common:
+            pct = (cnt / total) * 100
+            bar = "█" * int(pct / 2)
+            lines.append(f"  الحرف '{char}': {cnt:3d} مرات ({pct:5.1f}%)  {bar}")
+
+        self.freq_chart_lbl.setText("\n".join(lines))
+
+
 class NumberTheoryPanel(QWidget):
     def __init__(self):
         super().__init__()
@@ -1387,6 +1546,7 @@ class CipherSphereApp(QMainWindow):
         self.caesar_panel     = CaesarPanel()
         self.multi_panel      = MultiplicativePanel()
         self.affine_panel     = AffinePanel()
+        self.hill_panel       = HillPanel()
         self.vigenere_panel   = VigenerePanel("الكلمة المفتاحية (Vigenère Key)")
         self.autokey_panel    = AutoKeyPanel()
         self.runkey_panel     = RunningKeyPanel()
@@ -1396,7 +1556,9 @@ class CipherSphereApp(QMainWindow):
         self.combined_panel   = CombinedPanel()
         self.des_panel        = DESPanel()
         self.aes_panel        = AESPanel()
+        self.vernam_panel     = VernamPanel()
         self.hashencode_panel = HashEncodePanel()
+        self.freqentropy_panel = FrequencyEntropyPanel()
         self.numtheory_panel  = NumberTheoryPanel()
 
         self.caesar_panel.bf_btn.clicked.connect(self._brute_force_caesar)
@@ -1412,6 +1574,7 @@ class CipherSphereApp(QMainWindow):
             "caesar":         self.caesar_panel,
             "multiplicative": self.multi_panel,
             "affine":         self.affine_panel,
+            "hill":           self.hill_panel,
             "vigenere":       self.vigenere_panel,
             "autokey":        self.autokey_panel,
             "running_key":    self.runkey_panel,
@@ -1421,7 +1584,9 @@ class CipherSphereApp(QMainWindow):
             "combined":       self.combined_panel,
             "des":            self.des_panel,
             "aes":            self.aes_panel,
+            "vernam":         self.vernam_panel,
             "hash_encode":    self.hashencode_panel,
+            "freq_entropy":   self.freqentropy_panel,
             "num_theory":     self.numtheory_panel,
         }
         self.panels = mapping
@@ -1430,6 +1595,7 @@ class CipherSphereApp(QMainWindow):
         "caesar":        ("شفرة قيصر — Caesar Cipher",           "شفرة الإزاحة الكلاسيكية مع المسطرة التفاعلية"),
         "multiplicative": ("شفرة الضرب — Multiplicative Cipher",  "C(x) = a·x mod 26  |  gcd(a, 26) = 1"),
         "affine":        ("شفرة أفاين — Affine Cipher",           "C(x) = (a·x + b) mod 26"),
+        "hill":          ("شفرة هيل — Hill Cipher 2×2 Matrix",   "C = K × P (mod 26)  |  det(K)⁻¹ mod 26"),
         "vigenere":      ("شفرة فيجينير — Vigenère Cipher",        "Polyalphabetic — C_i = (P_i + K_i) mod 26"),
         "autokey":       ("مفتاح تلقائي — Auto-Key Cipher",          "تمديد المفتاح باستخدام أحرف النص الأصلي"),
         "running_key":   ("مفتاح جاري — Running Key Cipher",      "نص طويل كمفتاح — بدون تكرار دوري"),
@@ -1439,7 +1605,9 @@ class CipherSphereApp(QMainWindow):
         "combined":      ("المدمج — Rail Fence + Keyed Permutation", "Rail Fence ⊕ Keyed Permutation Pipeline"),
         "des":           ("DES — Data Encryption Standard",             "64-bit Block / Feistel / CBC Mode"),
         "aes":           ("AES-128 — Advanced Encryption Standard",     "128-bit / 4×4 State Matrix / 10 Rounds"),
+        "vernam":        ("شفرة فيرنام — Vernam XOR / One-Time Pad",     "XOR Bitwise Encryption  |  Perfect Secrecy"),
         "hash_encode":   ("الهاش والترميز — Hashing & Encoding",       "SHA-256 · SHA-512 · MD5 · Base64 · Hex"),
+        "freq_entropy":  ("تحليل التردد والإنتروبي — Cryptanalysis",    "Shannon Entropy H(X)  |  Letter Frequency Visualizer"),
         "num_theory":    ("معمل نظرية الأعداد — Number Theory Lab",    "GCD · LCM · إقليدس · المعكوس الضربي · تمهيد RSA"),
     }
 
@@ -1579,6 +1747,31 @@ class CipherSphereApp(QMainWindow):
             pw = self.aes_panel.get_password()
             result = aes_cipher.encrypt(text, pw) if is_enc else aes_cipher.decrypt(text, pw)
             steps = aes_cipher.get_steps(text, pw, not is_enc)
+
+        elif code == "hill":
+            k = self.hill_panel.get_key()
+            result = hill.encrypt(text, k, 2) if is_enc else hill.decrypt(text, k, 2)
+            steps = hill.get_steps(text, k, 2, not is_enc)
+
+        elif code == "vernam":
+            k = self.vernam_panel.get_key()
+            result = vernam_xor.process(text, k, not is_enc)
+            steps = (
+                f"{'═'*55}\n  شفرة فيرنام / XOR (One-Time Pad Architecture)\n{'═'*55}\n"
+                f"  المفتاح: {k}\n  حجم المفتاح: {len(k)} بايت\n"
+                f"  {'تشفير (Plain ⊕ Key → Cipher Hex)' if is_enc else 'فك تشفير (Cipher Hex ⊕ Key → Plain)'}\n"
+                f"  النتيجة: {result}\n"
+            )
+
+        elif code == "freq_entropy":
+            self.freqentropy_panel.analyze(text)
+            result = f"تم إجراء التحليل البصري لحجم {len(text)} حرف."
+            steps = (
+                f"{'═'*55}\n  نتائج تحليل الترددات ومقياس الإنتروبي (Cryptanalysis)\n{'═'*55}\n"
+                f"  {self.freqentropy_panel.entropy_lbl.text()}\n"
+                f"  {self.freqentropy_panel.length_lbl.text()}\n\n"
+                f"  {self.freqentropy_panel.freq_chart_lbl.text()}\n"
+            )
 
         elif code == "hash_encode":
             choice = self.hashencode_panel.get_choice()

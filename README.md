@@ -1,93 +1,105 @@
-# ◈ CipherSphere — منصة التشفير والأمان السيبراني
+# ◈ CipherSphere — Applied Cryptography & Cybersecurity Suite
 
-**Applied Cryptography Laboratory & Security Suite**
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
+[![PyQt6](https://img.shields.io/badge/PyQt-6.0%2B-green.svg)](https://riverbankcomputing.com)
+[![License](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
+[![Build](https://img.shields.io/badge/Executable-.exe%20Standalone-orange.svg)](#-building-standalone-exe)
 
-إعداد الطلاب: **محمد غالب العصيمي** | **عرفات الكاملي**  
-إشراف الأستاذة: **سبأ زمام**  
-قسم: **تقنية المعلومات والأمن السيبراني**
-
----
-
-## 📖 عن المشروع (About CipherSphere)
-
-**CipherSphere** هي منصة أكاديمية تفاعلية شاملة لمختبر التشفير والأمان السيبراني مبنية باستخدام **Python 3** و **PyQt6**. توفر المنصة محاكاة بصرية وحاسبة رياضية دقيقة لـ 14 خوارزمية تشفير كلاسيكية وحديثة مع متتبع خطوات رياضي لحظي ونظام أنماط بصري (Dark/Light Modes).
+> **CipherSphere** is an interactive, enterprise-grade applied cryptography desktop environment and security simulation suite. Built with Python 3 and PyQt6, it provides step-by-step visual matrix tracking, mathematical step breakdown, and real-time execution for 14 classical and modern cryptographic algorithms.
 
 ---
 
-## ✨ المميزات الرئيسية (Features)
+## 🖼️ Application Interface & Visual Demo
 
-- 🎨 **واجهة هجينة عالية التباين**: دعم كامل للنمط الليلي السيبراني (Dark Mode) والنمط الأبيض النهاري (Light Mode).
-- 📏 **مسطرة قيصر التفاعلية**: محاكاة حية لإزاحة الأبجدية وتأثير الإزاحة k مع هجوم القوة الغاشمة (Brute-Force).
-- 🧩 **مصفوفة Playfair 5x5 الحية**: تحديث مباشر لمصفوفة الأحرف والـ Digram Substitution.
-- 〰️ **مسار التعرج البصري (Rail Fence)**: معاينة الطريق المتموج للأسلاك والسكك.
-- 🔀 **التكليف المدمج (Combined Transposition Pipeline)**: ربط خطي بين شفرة سياج السكة والتبديل بمفتاح.
-- 🛡️ **AES-128 & DES (64-bit)**: عرض مصفوفة الحالة الحية (4x4 State Matrix) والـ Transformations.
-- 🧮 **معمل نظرية الأعداد & RSA**: فحص الأعداد الأولية، غربال أراتوستينيس، خوارزمية أقليدس الموسعة، المعكوس الضربي، وتمهيد RSA.
-- 💻 **ملف تنفيذي مستقل (.exe)**: تشغيل مباشر بدون الحاجة لفتح مبوبة الأوامر (Terminal).
+![CipherSphere Desktop GUI](docs/images/gui.png)
+*Figure 1: CipherSphere Cryptographic Laboratory GUI with high-contrast cyber dark theme, cipher suite selector, step-by-step matrix visualization, and hash analysis panels.*
 
 ---
 
-## 🚀 التشغيل المباشر من الكود المصدر (Running Source Code)
+## 🏗️ System Architecture & Cryptographic Engine
 
-### المتطلبات الأساسية:
-- Python 3.10+
-- PyQt6
+```mermaid
+graph TD
+    UI[PyQt6 Main Desktop Window] --> Controller[Cipher Dispatcher & Controller]
+    Controller --> Classical[Classical Ciphers Engine]
+    Controller --> Symmetric[Modern Symmetric Engine]
+    Controller --> NumberTheory[Number Theory & RSA Lab]
+    Controller --> Stego[Hashing & Encoding Module]
+    
+    Classical --> Caesar[Caesar & Vigenère & Affine]
+    Classical --> Matrix[Playfair & Hill Matrices]
+    Classical --> Transposition[Rail Fence & Permutation]
+    Symmetric --> AES[AES-128 4x4 State Tracker]
+    Symmetric --> DES[DES 64-bit Block Permutations]
+    NumberTheory --> RSA[RSA Prime Generation & Euclid GCD]
+```
 
+---
+
+## ✨ Key Features & Capabilities
+
+- 🎨 **Hybrid High-Contrast Visual Themes**: Cyber Dark & Light mode support tailored for security researchers and cryptography students.
+- 📏 **Interactive Caesar Shift Ruler**: Real-time alphabet shift preview with brute-force frequency attack simulation.
+- 🧩 **Live 5x5 Playfair Matrix Engine**: Dynamic 5x5 character matrix update with digram substitution tracking.
+- 〰️ **Rail Fence & Combined Transposition**: Visual zigzag path preview and pipeline chaining of Rail Fence with Keyed Permutation.
+- 🛡️ **AES-128 & DES (64-bit) State Inspector**: Real-time 4x4 S-Box state matrix visualization, round keys, and shift rows.
+- 🧮 **Number Theory & RSA Laboratory**: Prime checking, Sieve of Eratosthenes, Extended Euclidean Algorithm (GCD & Multiplicative Inverse), and RSA key generation.
+- 📦 **Standalone Windows Executable**: Portable single `.exe` binary distribution built using PyInstaller and Inno Setup.
+
+---
+
+## 👥 Project Team & Academic Accreditation
+
+- **Developers**: Mohammed Ghalib Al-Aosimi | Arafat Al-Kamali
+- **Academic Supervisor**: Eng. Saba Zammam
+- **Department**: Information Technology & Cybersecurity
+
+---
+
+## 🚀 Quick Start & Installation
+
+### Option 1: Run from Source Code
 ```bash
-# تثبيت التبعيات
+# Clone repository
+git clone https://github.com/mghalaosimi-web/CipherSphere.git
+cd CipherSphere
+
+# Install dependencies
 pip install PyQt6 pyinstaller
 
-# تشغيل التطبيق
+# Launch application
 python main.py
 ```
 
----
-
-## 📦 بناء الملف التنفيذي مستقل (.exe) (Build Executable)
-
-لبناء برنامج `CipherSphere.exe` يعمل بنقرة زر بدون كونسول:
-
+### Option 2: Build Standalone Windows Executable (.exe)
 ```bash
 python build_exe.py
 ```
-
-ستجد الملف التنفيذي جاهزاً في مجلد `dist/CipherSphere.exe`.
-
----
-
-## 💾 حزمة التثبيت (Windows Installer Setup)
-
-يمكن تحويل البرنامج إلى حزمة تثبيت رسمية (`CipherSphere_Setup_v1.0.exe`) باستخدام برنامج **Inno Setup** وملف `installer_setup.iss` المرفق مع المشروع.
+*The compiled binary will be located in `dist/CipherSphere.exe`.*
 
 ---
 
-## 📂 هيكلية المشروع (Project Architecture)
+## 📂 Project Structure
 
 ```
 CipherSphere/
-├── ciphers/                    # كافة خوارزميات التشفير والمعاملات الرياضية
-│   ├── caesar.py
-│   ├── multiplicative.py
-│   ├── affine.py
-│   ├── vigenere.py
-│   ├── autokey.py
-│   ├── running_key.py
-│   ├── playfair.py
-│   ├── rail_fence.py
-│   ├── keyed_permutation.py
-│   ├── combined_transposition.py
-│   ├── des_cipher.py
-│   ├── aes_cipher.py
-│   ├── hashing_encoding.py
-│   ├── number_theory_lab.py
-│   └── hill.py
-├── main.py                     # نقطة التشغيل الرئيسية
-├── main_gui.py                 # الواجهة الرسومية التفاعلية كاملة (PyQt6)
-├── build_exe.py                # سكربت التجميع إلى .exe
-├── installer_setup.iss         # سكربت حزمة التثبيت (Inno Setup)
-├── .gitignore                  # ملف استبعاد الملفات المؤقتة لـ GitHub
-└── README.md                   # توثيق المشروع
+├── ciphers/                    # Cryptographic algorithms & mathematical core
+│   ├── caesar.py               # Caesar Cipher & shift ruler logic
+│   ├── playfair.py             # 5x5 Playfair matrix logic
+│   ├── rail_fence.py           # Rail fence transposition
+│   ├── des_cipher.py           # DES 64-bit state machine
+│   ├── aes_cipher.py           # AES-128 S-Box state matrix
+│   ├── number_theory_lab.py    # Euclid, GCD, Primes, RSA
+│   └── hill.py                 # Hill Cipher matrix multiplication
+├── docs/images/gui.png         # High-resolution GUI screenshot
+├── main.py                     # Main application entry point
+├── main_gui.py                 # Full PyQt6 visual interface
+├── build_exe.py                # PyInstaller packaging script
+└── README.md                   # Complete documentation
 ```
 
 ---
-© 2026 CipherSphere — قسم تقنية المعلومات & الأمن السيبراني.
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).

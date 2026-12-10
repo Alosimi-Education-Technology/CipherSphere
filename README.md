@@ -1,8 +1,10 @@
 # ◈ CipherSphere — Applied Cryptography & Cybersecurity Suite
 
+> Part of the M.GH.AL Technology Ecosystem  
+> Developed and maintained by **Mohammed Ghaleb Alaosimi**.
+
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
 [![PyQt6](https://img.shields.io/badge/PyQt-6.0%2B-green.svg)](https://riverbankcomputing.com)
-[![License](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
 [![Build](https://img.shields.io/badge/Executable-.exe%20Standalone-orange.svg)](#-building-standalone-exe)
 
 > **CipherSphere** is an interactive, enterprise-grade applied cryptography desktop environment and security simulation suite. Built with Python 3 and PyQt6, it provides step-by-step visual matrix tracking, mathematical step breakdown, and real-time execution for 14 classical and modern cryptographic algorithms.
@@ -100,6 +102,18 @@ CipherSphere/
 
 ---
 
-## 📄 License
+## License and source attribution
 
-This project is open source and available under the [MIT License](LICENSE).
+The current default branch README previously referred to the MIT License, but the repository does not contain a `LICENSE` file. Therefore, this README does not assert that the project is licensed under MIT. The applicable license and the rights to third-party components must be established from authoritative project records before reuse or redistribution. No license file or licensing terms have been changed as part of this documentation update.
+
+## M.GH.AL Technology Ecosystem
+
+Part of the M.GH.AL Technology Ecosystem. Developed and maintained by **Mohammed Ghaleb Alaosimi**.
+
+- Website: https://mghalaosimi-web.vercel.app
+- GitHub: https://github.com/mghalaosimi-web
+- LinkedIn: https://www.linkedin.com/in/mohammed-alaosimi-038155443/
+- ORCID: https://orcid.org/0009-0000-6007-3170
+- Credly: https://www.credly.com/users/mohammed-ghaleb-al-aosimi
+
+Project identity and contributor credits within this repository remain separate from the ecosystem attribution. Existing contributor and academic-supervision credits are retained.
